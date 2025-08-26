@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Marée montante</title>
+  <script type="importmap">{ "imports": { "preact": "https://esm.sh/preact@10.23.1" } }</script>
+  <script type="module">${main.js}</script>
+  <script type="module">
+    const b64wasm=Uint8Array.from(atob("${base64-wasm}"), c=>c.charCodeAt(0));
+    let wasm = await WebAssembly.instantiate(b64wasm);
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+</body>
+</html>

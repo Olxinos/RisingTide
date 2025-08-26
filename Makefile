@@ -18,6 +18,14 @@ WASM       := tide.wasm
 
 all: $(EXECUTABLE) $(WASM)
 
+index.html: index_template.html $(WASM)
+	base64 -i $(WASM) | tr -d '\n' > tide.wasm.b64
+	cp index_template.html index.html
+	sed -f substitutions.sed index_template.html > index.html.tmp
+	sed -f newline_fix.sed index.html.tmp > $@
+	rm tide.wasm.b64
+	rm index.html.tmp
+
 $(EXECUTABLE): $(SRC)
 	$(CXX) $(CXXFLAGS) $< -o $@
 	
@@ -25,6 +33,6 @@ $(WASM): $(EMSRC)
 	$(EMCXX) $(CXXFLAGS) $(EMFLAGS) $< -o $@
 
 clean:
-	rm -f $(EXECUTABLE) $(WASM)
+	rm -f $(EXECUTABLE) $(WASM) index.html
 
 .PHONY: all clean
