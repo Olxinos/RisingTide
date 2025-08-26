@@ -99,10 +99,11 @@ private:
     }
 public:
     // the boolean flag can be set to any value when there's no ambiguity
-    constexpr bool play(bitfield_type position, bool move) noexcept {
+    constexpr bool play(bitfield_type position, bool move_disambiguator)
+    noexcept {
         assert(erase_least_significant_bit(position) == 0);
         const move_list_type legal_moves = list_legal_moves();
-        if((position & legal_moves.pawn_placement) > 0 && !move) {
+        if((position & legal_moves.pawn_placement) > 0 && !move_disambiguator) {
             place_pawn(position);
             return true;
         }
@@ -111,6 +112,10 @@ public:
             return true;
         }
         return false;
+    }
+    
+    constexpr bool play(int row, int column, bool move_disambiguator) noexcept {
+        return play(to_bitfield(row, column), move_disambiguator);
     }
     
     constexpr std::pair<std::array<GameState, 8>, std::uint_fast8_t>
@@ -206,7 +211,8 @@ public:
     
     board_description_type get_board_description() const noexcept {
         board_description_type board;
-        bitfield_type mask = 0x1ul << ((grid_size+padding_length) * grid_size);
+        bitfield_type mask =
+            bitfield_type{0x1ul} << ((grid_size+padding_length) * grid_size);
         std::uint_fast8_t cell_i = 0;
         for(std::uint_fast8_t row = 0 ; row < grid_size ; ++row) {
             mask >>= padding_length;
