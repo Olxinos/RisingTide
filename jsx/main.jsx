@@ -24,24 +24,75 @@ class FlowPawn extends Component {
 }
 
 class Slot extends Component {
-  onDrop = (event) => {}
-  onDragOver = (event) => {}
+  state = { highlight: false };
+
+  onClick = (event) => {
+    if(this.legal_pawn) {
+      this.play_function(this.index, false);
+    } else if(this.legal_flow) {
+      this.play_function(this.index, true);
+    }
+  }
+  onDrop = (event) => {
+    if(this.legal_flow) {
+       this.play_function(this.index, true);
+    }
+  }
+  onDragOver = (event) => {
+    if(this.legal_flow) {
+      event.preventDefault();
+      // ...
+    }
+  }
   
   render(properties) {
-    return <td class={properties.class+" slot"} ondrop={this.onDrop} ondragover={this.onDragOver}>{properties.children}</td>
+    this.legal_pawn = properties.legal_pawn;
+    this.legal_flow = properties.legal_flow;
+    this.play_function = properties.play_function;
+    this.index = properties.index;
+    const cssclass =
+          properties.class
+        + " slot"
+        + ((this.legal_pawn || this.legal_flow) ? " legal":"");
+    return <td key={properties.index} class={cssclass} onclick={this.onClick} ondrop={this.onDrop} ondragover={this.onDragOver}  id={"slot"+this.index.toString()}>{properties.children}</td>;
   }
 }
 
 class Board extends Component {
   state = {
-    board:
-      [ [0, 1, 2, 0, 0]
-      , [0, 0, 5, 0, 0]
-      , [0, 0, 3, 0, 0]
-      , [0, 0, 0, 0, 0]
-      , [0, 0, 0, 0, 0]
-      ]
+    board: []
+  , legal_flow_pawn_move: []
+  , legal_pawn_placement: []
   };
+
+  constructor() {
+    super();
+    this.game = cpp.make_game_state();
+    this.mcts = cpp.make_montecarlo_tree_search(this.game, 1000000);
+    this.rng  = cpp.make_rng();
+    this.refreshBoard();
+  }
+  
+  toIndex(row, column) {
+    return (5 * row) + column;
+  }
+
+  refreshBoard() {
+    const rawboard = cpp.get_board_description(this.game);
+    let new_state = {};
+    new_state.board = [...Array(5).keys()].map
+      ( i => [...Array(5).keys()].map( j => cpp.board_at(rawboard, this.toIndex(i, j)) ) );
+    cpp.destroy_board_description(rawboard);
+    const legal_moves = cpp.get_legal_move_list(this.game);
+    new_state.legal_flow_pawn_move =
+      [...Array(cpp.n_flow_pawn_moves(legal_moves)).keys()].map
+        ( i => cpp.nth_flow_pawn_move(legal_moves, i) );
+    new_state.legal_pawn_placement =
+      [...Array(cpp.n_pawn_placements(legal_moves)).keys()].map
+        ( i => cpp.nth_pawn_placement(legal_moves, i) );
+    cpp.destroy_move_list(legal_moves);
+    this.setState(new_state);
+  }
   
   renderPawn(cell) {
     switch(cell & 3) {
@@ -53,13 +104,23 @@ class Board extends Component {
     }
   }
 
+  play = (index, move_disambiguator) => {
+    const row    = Math.floor(index / 5);
+    const column = index % 5;
+    cpp.play(this.game, row, column, move_disambiguator);
+    // cpp.run_mcts(this.game, this.mcts, this.rng);
+    this.refreshBoard();
+  }
+
   render() {
     const renderRow = (row, row_i) => {
-      const renderCell = (cell, col_i) => {
-        const index = 5*row_i+col_i;
-        const slotclass = (cell & 4) ? "previous-slot" : "";
+      const renderCell   = (cell, col_i) => {
+        const index      = this.toIndex(row_i, col_i);
+        let slotclass    = (cell & 4) ? "previous-slot" : "";
+        const legal_flow = this.state.legal_flow_pawn_move.includes(index);
+        const legal_pawn = this.state.legal_pawn_placement.includes(index);
         return(
-          <Slot key={index} class={slotclass} id={"slot_"+index.toString()}>
+          <Slot index={index} class={slotclass} legal_flow={legal_flow} legal_pawn={legal_pawn} play_function={this.play}>
             {this.renderPawn(cell)}
           </Slot>
           );

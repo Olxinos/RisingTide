@@ -1,23 +1,14 @@
 CXX        := g++
 EMCXX      := em++
-CXXFLAGS   := -std=c++17 -Wall -Wextra -pedantic -O3
-EMFLAGS    := -sWASM=1 -sSIDE_MODULE=2 -sEXPORTED_FUNCTIONS="_make_game_state\
-,_destroy_game_state\
-,_make_montecarlo_tree_search\
-,_destroy_montecarlo_tree_search\
-,_make_rng\
-,_destroy_rng\
-,_get_board_description\
-,_destroy_board_description\
-,_play\
-,_run_mcts"
+CXXFLAGS   := -std=c++17 -Wall -Wextra -pedantic -O3 -DNDEBUG
+EMFLAGS    := -sINCOMING_MODULE_JS_API="" -sWASM=1 -sSTANDALONE_WASM=1 --no-entry
 SRC        := main.cpp
 EMSRC      := wasm_binding.cpp
-JSXDIR := jsx
-JSXSRC := main.jsx
-JSDIR  := js
-JS     := $(JSXSRC:%.jsx=%.js)
-EXECUTABLE := a.out
+JSXDIR     := jsx
+JSXSRC     := main.jsx
+JSDIR      := js
+JS         := $(JSXSRC:%.jsx=%.js)
+EXECUTABLE := tide
 WASM       := tide.wasm
 
 all: $(EXECUTABLE) index.html

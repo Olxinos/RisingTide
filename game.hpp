@@ -39,6 +39,23 @@ public:
         return 0x1ul << (row * (grid_size + padding_length) + col);
     }
     
+    static constexpr std::uint_fast8_t to_index(bitfield_type position)
+    noexcept {
+        assert(position > 0);
+        assert(position & (position-1) == 0);
+        bitfield_type mask = bitfield_type{0x1ul}
+            << ((grid_size+padding_length) * grid_size);
+        std::uint_fast8_t cell_i = 0;
+        for(std::uint_fast8_t row = 0 ; row < grid_size ; ++row) {
+            mask >>= padding_length;
+            for(std::uint_fast8_t col = 0 ; col < grid_size ; ++col, ++cell_i) {
+                mask >>= 1;
+                if(mask & position) { return cell_i; }
+            }
+        }
+        return grid_size * grid_size;
+    }
+    
     static constexpr bitfield_type orthogonal_mask
         (bitfield_type x, std::uint_fast8_t count)
     noexcept {

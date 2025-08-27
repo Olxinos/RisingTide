@@ -18,6 +18,10 @@ body {
   border: 4px solid #222222;
 }
 
+.legal {
+  border-color: #104a18;
+}
+
 .previous-slot {
   border-style: dashed;
   border-color: #a3420d;
@@ -44,10 +48,18 @@ body {
 }
   </style>
   <script type="importmap">{ "imports": { "preact": "https://esm.sh/preact@10.23.1" } }</script>
-  <script type="module">${main.js}</script>
   <script type="module">
-    const b64wasm=Uint8Array.from(atob("${base64-wasm}"), c=>c.charCodeAt(0));
-    let wasm = await WebAssembly.instantiate(b64wasm);
+    const b64wasm = Uint8Array.from(atob("${base64-wasm}"), c=>c.charCodeAt(0));
+    const importObject = {
+        env: {}
+      , wasi_snapshot_preview1: {
+            proc_exit: () => {}
+          }
+      };
+    const wasm = await WebAssembly.instantiate(b64wasm, importObject);
+    const cpp = wasm.instance.exports;
+
+    ${main.js}
   </script>
 </head>
 <body>
