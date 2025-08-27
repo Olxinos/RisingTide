@@ -54,13 +54,25 @@ class Slot extends Component {
   render(properties) {
     this.legal_pawn = properties.legal_pawn;
     this.legal_flow = properties.legal_flow;
+    this.previous_flow = properties.previous_flow;
     this.play_function = properties.play_function;
     this.index = properties.index;
     const cssclass =
-          properties.class
-        + " slot"
+          " slot"
         + ((this.legal_pawn || this.legal_flow) ? " legal":"");
-    return <td key={properties.index} class={cssclass} onclick={this.onClick} ondrop={this.onDrop} ondragover={this.onDragOver} ondragenter={this.onDragEnter} id={"slot"+this.index.toString()}>{properties.children}</td>;
+    const csspawndecoratorclass =
+          "slot-decorator "
+        + ((this.legal_pawn) ? " legal" : "");
+    const cssflowdecoratorclass =
+          "slot-decorator "
+        + ((this.legal_flow) ? " legal-flow" : "")
+        + ((this.previous_flow) ? " previous-slot" : "");
+    return(
+      <td key={properties.index} class={cssclass} onclick={this.onClick} ondrop={this.onDrop} ondragover={this.onDragOver} ondragenter={this.onDragEnter} id={"slot"+this.index.toString()}>
+        <div class={csspawndecoratorclass}></div>
+        <div class={cssflowdecoratorclass}></div>
+        {properties.children}
+      </td>);
   }
 }
 
@@ -122,11 +134,10 @@ class Board extends Component {
     const renderRow = (row, row_i) => {
       const renderCell   = (cell, col_i) => {
         const index      = this.toIndex(row_i, col_i);
-        let slotclass    = (cell & 4) ? "previous-slot" : "";
         const legal_flow = this.state.legal_flow_pawn_move.includes(index);
         const legal_pawn = this.state.legal_pawn_placement.includes(index);
         return(
-          <Slot index={index} class={slotclass} legal_flow={legal_flow} legal_pawn={legal_pawn} play_function={this.play}>
+          <Slot index={index} legal_flow={legal_flow} legal_pawn={legal_pawn} play_function={this.play} previous_flow={(cell & 4) > 0}>
             {this.renderPawn(cell)}
           </Slot>
           );

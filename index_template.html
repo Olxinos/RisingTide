@@ -11,23 +11,43 @@ body {
 }
 
 .slot {
+  position: relative;
+  z-index: 0;
   background-color: #363636;
-  height: 32px;
-  width: 32px;
-  padding: 4px;
+  height: 44px;
+  width: 44px;
+}
+
+.slot-decorator {
+  position: absolute;
+  z-index: 1;
+  top: 0px;
+  left: 0px;
+  height: 40px;
+  width: 40px;
   border: 4px solid #222222;
 }
 
 .legal {
-  border-color: #104a18;
+  z-index: 2;
+  border-color: #209629;
+}
+
+.legal-flow {
+  z-index: 3;
+  border: 4px dashed #bdc987;
 }
 
 .previous-slot {
-  border-style: dashed;
-  border-color: #a3420d;
+  z-index: 3;
+  border: 4px dashed #a3420d;
 }
 
 .pawn {
+  position: absolute;
+  z-index: 4;
+  left: 8px;
+  top: 8px;
   height: 26px;
   width: 26px;
   border-radius: 16px;
