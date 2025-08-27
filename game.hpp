@@ -36,7 +36,8 @@ public:
     static constexpr bitfield_type to_bitfield
         (std::uint_fast8_t row, std::uint_fast8_t col)
     noexcept {
-        return 0x1ul << (row * (grid_size + padding_length) + col);
+        return
+            bitfield_type{0x1ul} << (row * (grid_size + padding_length) + col);
     }
     
     static constexpr std::uint_fast8_t to_index(bitfield_type position)
