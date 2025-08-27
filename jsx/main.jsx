@@ -2,8 +2,8 @@ import { render, Component } from 'preact';
 import * as React from 'preact';
 
 class Pawn extends Component {
-  render() {
-    return <div class="pawn"></div>;
+  render(properties) {
+    return <div class={properties.class+" pawn"}></div>;
   }
 }
 
@@ -35,8 +35,8 @@ class Slot extends Component {
 class Board extends Component {
   state = {
     board:
-      [ [0, 0, 0, 0, 0]
-      , [0, 0, 0, 0, 0]
+      [ [0, 1, 2, 0, 0]
+      , [0, 0, 1, 0, 0]
       , [0, 0, 3, 0, 0]
       , [0, 0, 0, 0, 0]
       , [0, 0, 0, 0, 0]
@@ -46,8 +46,8 @@ class Board extends Component {
   renderPawn(cell) {
     switch(cell & 3) {
       case 0: return;
-      case 1: return <Pawn />;
-      case 2: return <Pawn />;
+      case 1: return <Pawn class="player0" />;
+      case 2: return <Pawn class="player1" />;
       case 3: return <FlowPawn />
       default: return;
     }
