@@ -44,6 +44,12 @@ class Slot extends Component {
       // ...
     }
   }
+  onDragEnter = (event) => {
+    if(this.legal_flow) {
+      event.preventDefault();
+      // ...
+    }
+  }
   
   render(properties) {
     this.legal_pawn = properties.legal_pawn;
@@ -54,7 +60,7 @@ class Slot extends Component {
           properties.class
         + " slot"
         + ((this.legal_pawn || this.legal_flow) ? " legal":"");
-    return <td key={properties.index} class={cssclass} onclick={this.onClick} ondrop={this.onDrop} ondragover={this.onDragOver}  id={"slot"+this.index.toString()}>{properties.children}</td>;
+    return <td key={properties.index} class={cssclass} onclick={this.onClick} ondrop={this.onDrop} ondragover={this.onDragOver} ondragenter={this.onDragEnter} id={"slot"+this.index.toString()}>{properties.children}</td>;
   }
 }
 
