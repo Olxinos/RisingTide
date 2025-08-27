@@ -74,7 +74,7 @@ class Board extends Component {
   constructor() {
     super();
     this.game = cpp.make_game_state();
-    this.mcts = cpp.make_montecarlo_tree_search(this.game, 1000000);
+    this.mcts = cpp.make_montecarlo_tree_search(this.game, 10000);
     this.rng  = cpp.make_rng();
     this.refreshBoard();
   }
@@ -114,7 +114,7 @@ class Board extends Component {
     const row    = Math.floor(index / 5);
     const column = index % 5;
     cpp.play(this.game, row, column, move_disambiguator);
-    // cpp.run_mcts(this.game, this.mcts, this.rng);
+    cpp.run_mcts(this.game, this.mcts, this.rng);
     this.refreshBoard();
   }
 
