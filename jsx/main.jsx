@@ -28,7 +28,7 @@ class Slot extends Component {
   onDragOver = (event) => {}
   
   render(properties) {
-    return <td class="slot" ondrop={this.onDrop} ondragover={this.onDragOver}>{properties.children}</td>
+    return <td class={properties.class+" slot"} ondrop={this.onDrop} ondragover={this.onDragOver}>{properties.children}</td>
   }
 }
 
@@ -36,7 +36,7 @@ class Board extends Component {
   state = {
     board:
       [ [0, 1, 2, 0, 0]
-      , [0, 0, 1, 0, 0]
+      , [0, 0, 5, 0, 0]
       , [0, 0, 3, 0, 0]
       , [0, 0, 0, 0, 0]
       , [0, 0, 0, 0, 0]
@@ -57,10 +57,9 @@ class Board extends Component {
     const renderRow = (row, row_i) => {
       const renderCell = (cell, col_i) => {
         const index = 5*row_i+col_i;
-        if(cell & 4 > 0) {  } // previous flow pawn position
-        
+        const slotclass = (cell & 4) ? "previous-slot" : "";
         return(
-          <Slot key={index} id={"slot_"+index.toString()}>
+          <Slot key={index} class={slotclass} id={"slot_"+index.toString()}>
             {this.renderPawn(cell)}
           </Slot>
           );
