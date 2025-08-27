@@ -28,7 +28,7 @@ class Slot extends Component {
   onDragOver = (event) => {}
   
   render(properties) {
-    return <td ondrop={this.onDrop} ondragover={this.onDragOver}>{properties.children}</td>
+    return <td class="slot" ondrop={this.onDrop} ondragover={this.onDragOver}>{properties.children}</td>
   }
 }
 
