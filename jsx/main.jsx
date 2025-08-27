@@ -1,0 +1,81 @@
+import { render, Component } from 'preact';
+import * as React from 'preact';
+
+class Pawn extends Component {
+  render() {
+    return <div class="pawn"></div>;
+  }
+}
+
+class FlowPawn extends Component {
+  onDragStart = (event) => {
+    event.dataTransfer.setData("text/plain", event.target.id);
+    event.effectAllowed = "move";
+
+    // highlight all possible target cells
+  };
+
+  onDragEnd = (event) => {
+  };
+
+  render() {
+    return <div id="flow-pawn" class="pawn" draggable="true" ondragstart={this.onDragStart} ondragend={this.onDragEnd}></div>;
+  }
+}
+
+class Slot extends Component {
+  onDrop = (event) => {}
+  onDragOver = (event) => {}
+  
+  render(properties) {
+    return <td ondrop={this.onDrop} ondragover={this.onDragOver}>{properties.children}</td>
+  }
+}
+
+class Board extends Component {
+  state = {
+    board:
+      [ [0, 0, 0, 0, 0]
+      , [0, 0, 0, 0, 0]
+      , [0, 0, 3, 0, 0]
+      , [0, 0, 0, 0, 0]
+      , [0, 0, 0, 0, 0]
+      ]
+  };
+  
+  renderPawn(cell) {
+    switch(cell & 3) {
+      case 0: return;
+      case 1: return <Pawn />;
+      case 2: return <Pawn />;
+      case 3: return <FlowPawn />
+      default: return;
+    }
+  }
+
+  render() {
+    const renderRow = (row, row_i) => {
+      const renderCell = (cell, col_i) => {
+        const index = 5*row_i+col_i;
+        if(cell & 4 > 0) {  } // previous flow pawn position
+        
+        return(
+          <Slot key={index} id={"slot_"+index.toString()}>
+            {this.renderPawn(cell)}
+          </Slot>
+          );
+      }
+      return <tr>{row.map(renderCell)}</tr>;
+    }
+
+    return <table>{ this.state.board.map(renderRow) }</table>;
+  }
+}
+
+class App extends Component {
+  render() {
+    return <Board />;
+  }
+}
+
+render(<App />, document.getElementById('app'));
