@@ -88,6 +88,7 @@ class Board extends Component {
     this.game = cpp.make_game_state();
     this.mcts = cpp.make_montecarlo_tree_search(this.game, 10000);
     this.rng  = cpp.make_rng();
+    this.game_ended = false;
     this.refreshBoard();
   }
   
@@ -122,11 +123,23 @@ class Board extends Component {
     }
   }
 
+  check_for_wincon() {
+    this.game_ended = cpp.is_loss(this.game);
+    if(this.game_ended) {
+      cpp.destroy_montecarlo_tree_search(this.mcts);
+      cpp.destroy_game_state(this.game);
+    }
+  }
+
   play = (index, move_disambiguator) => {
     const row    = Math.floor(index / 5);
     const column = index % 5;
     cpp.play(this.game, row, column, move_disambiguator);
-    cpp.run_mcts(this.game, this.mcts, this.rng);
+    this.check_for_wincon();
+    if(!this.game_ended) {
+      cpp.run_mcts(this.game, this.mcts, this.rng);
+      this.check_for_wincon();
+    }
     this.refreshBoard();
   }
 
@@ -134,8 +147,8 @@ class Board extends Component {
     const renderRow = (row, row_i) => {
       const renderCell   = (cell, col_i) => {
         const index      = this.toIndex(row_i, col_i);
-        const legal_flow = this.state.legal_flow_pawn_move.includes(index);
-        const legal_pawn = this.state.legal_pawn_placement.includes(index);
+        const legal_flow = this.state.legal_flow_pawn_move.includes(index) && !this.game_ended;
+        const legal_pawn = this.state.legal_pawn_placement.includes(index) && !this.game_ended;
         return(
           <Slot index={index} legal_flow={legal_flow} legal_pawn={legal_pawn} play_function={this.play} previous_flow={(cell & 4) > 0}>
             {this.renderPawn(cell)}

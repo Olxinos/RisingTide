@@ -80,6 +80,11 @@ void EMSCRIPTEN_KEEPALIVE play(void* game_state, int row, int column, int move_d
         (GameState::to_bitfield(4-row, 4-column), move_disambiguator != 0);
 }
 
+int EMSCRIPTEN_KEEPALIVE is_loss(void* game_state) {
+    const GameState& game_instance = *reinterpret_cast<GameState*>(game_state);
+    return game_instance.is_loss();
+}
+
 void EMSCRIPTEN_KEEPALIVE run_mcts(void* game_state, void* mcts, void* rng) {
     GameState& game_instance = *reinterpret_cast<GameState*>(game_state);
     MonteCarloTreeSearch& mcts_instance =
