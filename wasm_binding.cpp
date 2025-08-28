@@ -31,6 +31,10 @@ void* EMSCRIPTEN_KEEPALIVE get_board_description(void* game_state) {
         (game_instance.get_board_description());
 }
 
+int EMSCRIPTEN_KEEPALIVE active_player(void* game_state) {
+    return reinterpret_cast<GameState*>(game_state)->active_player() > 0;
+}
+
 int EMSCRIPTEN_KEEPALIVE board_at(void* board, int cell) {
     return (*reinterpret_cast<GameState::board_description_type*>(board))[cell];
 }

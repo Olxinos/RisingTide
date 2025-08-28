@@ -10,53 +10,78 @@ body {
   font-family: Verdana;
 }
 
+table {
+  padding: 0px;
+  border: 0px;
+  border-collapse: collapse;
+}
+
 .slot {
   position: relative;
   z-index: 0;
   background-color: #363636;
-  height: 44px;
-  width: 44px;
+  padding: 0px;
+  height: 48px;
+  width: 48px;
 }
 
 .slot-decorator {
   position: absolute;
   z-index: 1;
-  top: 0px;
-  left: 0px;
+  top: 4px;
+  left: 4px;
   height: 40px;
   width: 40px;
-  border: 4px solid #222222;
+  outline: 4px solid #222222;
 }
 
 .legal {
   z-index: 2;
-  border-color: #209629;
+  outline-color: #209629;
 }
 
 .legal-flow {
   z-index: 3;
-  border: 4px dashed #bdc987;
+  outline: 4px dashed #bdc987;
 }
 
 .previous-slot {
   z-index: 3;
-  border: 4px dashed #a3420d;
+  outline: 4px dashed #a3420d;
 }
 
 .pawn {
   position: absolute;
   z-index: 4;
-  left: 8px;
-  top: 8px;
+  left: 11px;
+  top: 11px;
   height: 26px;
   width: 26px;
   border-radius: 16px;
-  border: 3px solid #222222;
+  outline: 3px solid #222222;
 }
 
 #flow-pawn {
   background-color: #397676;
   border-radius: 4px;
+}
+
+#message-area {
+  position: relative;
+  height: 48px;
+  width: 232px;
+  padding: 0px;
+  margin-left: 4px;
+  margin-top: 8px;
+  outline: 4px solid #222222;
+  background-color: #363636;
+}
+
+.message-text {
+  position: absolute;
+  left: 48px;
+  height: 48px;
+  vertical-align: middle;
 }
 
 .player0 {

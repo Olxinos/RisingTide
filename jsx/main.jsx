@@ -97,6 +97,7 @@ class Board extends Component {
   }
 
   refreshBoard() {
+    if(this.game_ended) { return; }
     const rawboard = cpp.get_board_description(this.game);
     let new_state = {};
     new_state.board = [...Array(5).keys()].map
@@ -124,10 +125,14 @@ class Board extends Component {
   }
 
   check_for_wincon() {
-    this.game_ended = cpp.is_loss(this.game);
+    const end = cpp.is_loss(this.game);
+    const active_player = cpp.active_player(this.game);
+    this.refreshBoard();
+    this.game_ended = end;
     if(this.game_ended) {
       cpp.destroy_montecarlo_tree_search(this.mcts);
       cpp.destroy_game_state(this.game);
+      render(<span><Pawn class={"player"+(1-active_player)} /><div class="message-text"><p>wins!</p></div></span>, document.getElementById('message-area'));
     }
   }
 
@@ -140,7 +145,6 @@ class Board extends Component {
       cpp.run_mcts(this.game, this.mcts, this.rng);
       this.check_for_wincon();
     }
-    this.refreshBoard();
   }
 
   render() {
@@ -162,9 +166,15 @@ class Board extends Component {
   }
 }
 
+class MessageArea extends Component {
+  render() {
+    return <div id="message-area"></div>;
+  }
+}
+
 class App extends Component {
   render() {
-    return <Board />;
+    return <div><Board /><MessageArea /></div>;
   }
 }
 
